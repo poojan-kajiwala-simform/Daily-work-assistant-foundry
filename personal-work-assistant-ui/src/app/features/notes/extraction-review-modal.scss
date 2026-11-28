@@ -1,0 +1,23 @@
+.state { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.6rem; padding: 2rem 1rem; color: var(--c-text-2); }
+.lead { margin: 0; font-weight: 600; color: var(--c-text); }
+.hint { margin: 0; font-size: 0.8125rem; color: var(--c-muted); max-width: 44ch; }
+.spin { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--c-accent-soft); border-top-color: var(--c-accent); animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.intro { margin: 0 0 0.75rem; color: var(--c-text-2); }
+.warn { display: flex; align-items: center; gap: 0.4rem; margin: 0 0 0.6rem; padding: 0.45rem 0.7rem; font-size: 0.8125rem; background: var(--c-warning-soft); color: var(--c-warning); border-radius: var(--radius); }
+
+.items { list-style: none; margin: 0 0 1.25rem; padding: 0; display: grid; gap: 0.6rem; }
+.item { display: flex; gap: 0.75rem; padding: 0.8rem; border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); transition: opacity 0.15s;
+  &.off { opacity: 0.5; } }
+.check { padding-top: 0.45rem; input { width: 17px; height: 17px; accent-color: var(--c-accent); } }
+.fields { flex: 1; min-width: 0; display: grid; gap: 0.5rem; }
+.row1 { display: flex; align-items: center; gap: 0.5rem; }
+.in { width: 100%; font: inherit; color: var(--c-text); border: 1px solid var(--c-border-strong); border-radius: var(--radius-sm); padding: 0.4rem 0.6rem; background: var(--c-surface);
+  &.title { font-weight: 600; }
+  &:focus { outline: none; border-color: var(--c-accent); box-shadow: 0 0 0 3px var(--c-accent-ring); } }
+textarea.in { resize: vertical; font-size: 0.8125rem; }
+.row2 { display: flex; flex-wrap: wrap; gap: 0.75rem; label { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; color: var(--c-muted); } }
+.note { margin: 0; font-size: 0.75rem; color: var(--c-muted); }
+.dup { display: flex; align-items: center; gap: 0.35rem; margin: 0; font-size: 0.75rem; color: var(--c-warning); }
+blockquote { margin: 0; padding-left: 0.7rem; border-left: 2px solid var(--c-accent-soft); font-size: 0.75rem; color: var(--c-muted); font-style: italic; }

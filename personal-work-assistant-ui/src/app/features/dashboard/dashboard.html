@@ -1,0 +1,183 @@
+<section class="welcome">
+  <div>
+    <h2>{{ greeting }}</h2>
+    <p class="text-muted-2 mb-0">{{ today }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <button appButton (click)="newNote()"><app-icon name="notes" [size]="16" /> Quick note</button>
+    <button appButton variant="primary" (click)="newTask()"><app-icon name="plus" [size]="16" /> Add task</button>
+  </div>
+</section>
+
+@if (failed() && !data()) {
+  <div class="surface">
+    <app-empty-state icon="error" title="Couldn't load your dashboard" description="Check that the API is running, then try again.">
+      <button appButton (click)="retry()">Retry</button>
+    </app-empty-state>
+  </div>
+} @else {
+  <!-- Stats -->
+  <section class="stats" aria-label="Summary">
+    @if (data()) {
+      @for (c of statCards(); track c.label) {
+        <a class="stat surface" [class]="'stat surface ' + c.tone" [routerLink]="c.link" [queryParams]="c.params">
+          <span class="num">{{ c.value }}</span>
+          <span class="lbl">{{ c.label }}</span>
+        </a>
+      }
+    } @else {
+      @for (i of [1, 2, 3, 4, 5, 6, 7]; track i) { <div class="stat surface"><app-skeleton width="40px" height="28px" /><app-skeleton width="80px" height="12px" /></div> }
+    }
+  </section>
+
+  <!-- AI daily insight: generated on request, from the same database facts shown below -->
+  <section class="surface insight" aria-label="AI daily insight">
+    <div class="insight-head">
+      <h3><app-icon name="sparkles" [size]="16" /> AI daily insight</h3>
+      @if (insight.current()) {
+        <span class="muted">{{ dt(insight.result()!.generatedAt) }} · {{ insight.result()!.model }}</span>
+      }
+    </div>
+
+    @if (insight.loading()) {
+      <div class="insight-body"><app-skeleton height="18px" /><app-skeleton width="70%" height="14px" />
+        <p class="muted mb-0">The local model is ranking your open tasks…</p></div>
+      <div class="insight-actions"><button appButton size="sm" (click)="insight.cancel()">Cancel</button></div>
+    } @else if (insight.current(); as r) {
+      <div class="insight-body">
+        @if (r.dailyFocus) { <p class="focus-text">{{ r.dailyFocus }}</p> }
+        @else if (r.recommendations.length === 0) { <p class="muted mb-0">You have no open tasks to prioritise.</p> }
+        <ol class="top3">
+          @for (rec of r.recommendations.slice(0, 3); track rec.taskId) {
+            <li><a routerLink="/tasks" [queryParams]="{ task: rec.taskId }">{{ rec.title }}</a><span class="why">{{ rec.reason }}</span></li>
+          }
+        </ol>
+      </div>
+      <div class="insight-actions">
+        @if (r.recommendations.length) { <button appButton size="sm" (click)="showRanking.set(true)">Review full ranking</button> }
+        <button appButton size="sm" variant="ghost" [disabled]="!system.aiReady()" (click)="insight.generate()"><app-icon name="refresh" [size]="14" /> Regenerate</button>
+      </div>
+    } @else {
+      <div class="insight-body">
+        <p class="muted mb-0">Ask the local AI what to focus on today, based on your priorities, due dates, blockers and task age. Nothing is changed unless you accept it.</p>
+        @if (insight.error()) { <p class="err mb-0">{{ insight.error() }}</p> }
+      </div>
+      <div class="insight-actions">
+        <button appButton variant="primary" size="sm" [disabled]="!system.aiReady()" [attr.title]="system.aiHint()" (click)="insight.generate()">
+          <app-icon name="sparkles" [size]="14" /> Suggest today's focus</button>
+        @if (!system.aiReady()) { <span class="muted">{{ system.aiHint() }}</span> }
+      </div>
+    }
+  </section>
+
+  @if (showRanking() && insight.result(); as full) {
+    <app-prioritize-modal [initial]="full" (closed)="showRanking.set(false)" />
+  }
+
+  <div class="grid">
+    <!-- Today's focus -->
+    <section class="surface panel focus">
+      <header><h3>Today's focus</h3><a routerLink="/tasks" [queryParams]="{ view: 'Today' }">View all</a></header>
+      @if (data(); as d0) {
+        @if (d0.todaysFocus.length) {
+          <ul class="items">
+            @for (t of d0.todaysFocus; track t.id) {
+              <li>
+                <app-priority-indicator [priority]="t.priority" [showLabel]="false" />
+                <a class="name" routerLink="/tasks" [queryParams]="{ task: t.id }">{{ t.title }}</a>
+                <app-status-badge [status]="t.status" />
+                <span [class]="'due ' + due(t).tone">{{ due(t).text }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <app-empty-state icon="success" title="Nothing urgent today" description="No tasks are due or overdue, and no high-priority work is in progress." />
+        }
+      } @else { <div class="p-3 d-grid gap-3"><app-skeleton height="22px" /><app-skeleton height="22px" /><app-skeleton height="22px" /></div> }
+    </section>
+
+    <!-- Status distribution -->
+    <section class="surface panel status-panel">
+      <header><h3>Task progress</h3><span class="pill">{{ completionPct() }}% done</span></header>
+      @if (data()) {
+        @if (statusChart(); as cfg) { <div class="chart donut"><app-chart [config]="cfg" label="Task status distribution" /></div> }
+        @else { <app-empty-state icon="tasks" title="No tasks yet" description="Progress appears once you add tasks."><button appButton (click)="newTask()">Add task</button></app-empty-state> }
+      } @else { <div class="p-3"><app-skeleton height="180px" /></div> }
+    </section>
+
+    <!-- Weekly completion -->
+    <section class="surface panel weekly">
+      <header><h3>Completed this week</h3><span class="pill">{{ weeklyTotal() }} in 7 days</span></header>
+      @if (weeklyChart(); as cfg) { <div class="chart bars"><app-chart [config]="cfg" label="Tasks completed per day over the last 7 days" /></div> }
+      @else { <div class="p-3"><app-skeleton height="180px" /></div> }
+    </section>
+
+    <!-- Upcoming -->
+    <section class="surface panel upcoming">
+      <header><h3>Upcoming deadlines</h3><a routerLink="/tasks" [queryParams]="{ view: 'Upcoming' }">View all</a></header>
+      @if (data(); as d1) {
+        @if (d1.upcomingDeadlines.length) {
+          <ul class="items">
+            @for (t of d1.upcomingDeadlines; track t.id) {
+              <li>
+                <a class="name" routerLink="/tasks" [queryParams]="{ task: t.id }">{{ t.title }}</a>
+                <span class="due">{{ d(t.dueDate) }}</span>
+              </li>
+            }
+          </ul>
+        } @else { <app-empty-state icon="calendar" title="No deadlines ahead" description="Tasks due in the next 14 days will show up here." /> }
+      } @else { <div class="p-3 d-grid gap-3"><app-skeleton height="22px" /><app-skeleton height="22px" /></div> }
+    </section>
+
+    <!-- Blockers -->
+    <section class="surface panel blockers">
+      <header><h3>Open blockers</h3><a routerLink="/blockers">Manage</a></header>
+      @if (data(); as d2) {
+        @if (d2.openBlockers.length) {
+          <ul class="items">
+            @for (b of d2.openBlockers; track b.id) {
+              <li class="stack">
+                <a class="name" routerLink="/blockers">{{ b.title }}</a>
+                <span class="sub">@if (b.taskTitle) { {{ b.taskTitle }} · } since {{ d(b.identifiedOn) }}</span>
+              </li>
+            }
+          </ul>
+        } @else { <app-empty-state icon="success" title="No open blockers" /> }
+      } @else { <div class="p-3"><app-skeleton height="48px" /></div> }
+    </section>
+
+    <!-- Recent notes -->
+    <section class="surface panel notes">
+      <header><h3>Recent notes</h3><a routerLink="/notes">All notes</a></header>
+      @if (data(); as d3) {
+        @if (d3.recentNotes.length) {
+          <ul class="items">
+            @for (n of d3.recentNotes; track n.id) {
+              <li class="stack">
+                <a class="name wrap" routerLink="/notes" [queryParams]="{ note: n.id }">{{ n.excerpt }}</a>
+                <span class="sub">{{ d(n.noteDate) }}</span>
+              </li>
+            }
+          </ul>
+        } @else { <app-empty-state icon="notes" title="No notes yet"><button appButton (click)="newNote()">Write a note</button></app-empty-state> }
+      } @else { <div class="p-3"><app-skeleton height="48px" /></div> }
+    </section>
+
+    <!-- Activity -->
+    <section class="surface panel activity">
+      <header><h3>Recent activity</h3></header>
+      @if (data(); as d4) {
+        @if (d4.recentActivity.length) {
+          <ul class="items">
+            @for (a of d4.recentActivity.slice(0, 6); track $index) {
+              <li class="stack">
+                <span><a class="name" routerLink="/tasks" [queryParams]="{ task: a.taskId }">{{ a.taskTitle }}</a> <span class="act">{{ activityText(a) }}</span></span>
+                <span class="sub">{{ dt(a.at) }}</span>
+              </li>
+            }
+          </ul>
+        } @else { <app-empty-state icon="history" title="No activity yet" description="Task changes will be listed here." /> }
+      } @else { <div class="p-3"><app-skeleton height="48px" /></div> }
+    </section>
+  </div>
+}

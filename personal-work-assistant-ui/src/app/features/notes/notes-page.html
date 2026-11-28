@@ -1,0 +1,101 @@
+<div class="page-head">
+  <div>
+    <h2>Daily Notes</h2>
+    <p class="text-muted-2 mb-0">Write freely. Notes are saved exactly as you type them.</p>
+  </div>
+  <button appButton variant="primary" (click)="newNote()"><app-icon name="plus" [size]="16" /> New note</button>
+</div>
+
+<div class="layout" [class.editing]="selected() !== null">
+  <section class="list-pane" aria-label="Notes list">
+    <div class="filters">
+      <div class="search">
+        <app-icon name="search" [size]="16" />
+        <input type="search" placeholder="Search notes…" aria-label="Search notes" [value]="q()" (input)="onSearch($any($event.target).value)" />
+      </div>
+      <input class="date" type="date" aria-label="Filter by date" [value]="date()" (change)="date.set($any($event.target).value)" />
+      @if (hasFilters()) { <button appButton variant="ghost" size="sm" (click)="clearFilters()">Clear</button> }
+    </div>
+
+    @if (loading()) {
+      <div class="surface p-3 d-grid gap-3">@for (i of [1, 2, 3, 4]; track i) { <app-skeleton height="44px" /> }</div>
+    } @else if (notes().length === 0) {
+      <div class="surface">
+        @if (hasFilters()) {
+          <app-empty-state icon="search" title="No notes found" description="Try a different search or date.">
+            <button appButton (click)="clearFilters()">Clear filters</button>
+          </app-empty-state>
+        } @else {
+          <app-empty-state icon="notes" title="No notes yet" description="Jot down what you worked on, what's pending, and what you need to discuss.">
+            <button appButton variant="primary" (click)="newNote()"><app-icon name="plus" [size]="16" /> Write a note</button>
+          </app-empty-state>
+        }
+      </div>
+    } @else {
+      @for (g of groups(); track g.date) {
+        <h3 class="day">{{ d(g.date) }}</h3>
+        <ul class="notes">
+          @for (n of g.notes; track n.id) {
+            <li>
+              <button type="button" class="note" [class.active]="selected() === n.id" (click)="open(n)">
+                <span class="text">{{ excerpt(n.content) }}</span>
+                @if (n.tasks.length) { <span class="chip"><app-icon name="link" [size]="11" /> {{ n.tasks.length }}</span> }
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    }
+  </section>
+
+  <section class="editor-pane" aria-label="Note editor">
+    @if (selected() !== null) {
+      <form class="surface editor" [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <div class="bar">
+          <button type="button" class="icon-btn back" aria-label="Back to notes" (click)="close()"><app-icon name="arrow" [size]="16" /></button>
+          <app-input formControlName="noteDate" type="date" class="when" />
+          <span class="spacer"></span>
+          @if (current(); as c) { <span class="stamp">Edited {{ dt(c.updatedAt) }}</span> }
+        </div>
+
+        <app-textarea formControlName="content" [rows]="14" placeholder="Today I completed… I need to discuss… Still pending…" />
+
+        <div class="links">
+          <span class="section-title mb-0">Linked tasks</span>
+          @for (t of linked(); track t.id) {
+            <span class="link-chip">
+              <a [routerLink]="['/tasks']" [queryParams]="{ q: t.title }">{{ t.title }}</a>
+              <app-status-badge [status]="t.status" />
+              <button type="button" class="icon-btn" [attr.aria-label]="'Unlink ' + t.title" (click)="unlink(t.id)"><app-icon name="close" [size]="12" /></button>
+            </span>
+          }
+          <button appButton size="sm" (click)="picking.set(true)"><app-icon name="link" [size]="14" /> {{ linked().length ? 'Edit links' : 'Link tasks' }}</button>
+        </div>
+
+        <div class="actions">
+          @if (current()) { <button appButton variant="ghost" (click)="remove()"><app-icon name="trash" [size]="15" /> Delete</button> }
+          <span class="spacer"></span>
+          @if (current()) {
+            <button appButton [disabled]="!system.aiReady() || form.dirty" (click)="converting.set(true)"
+                    [attr.title]="form.dirty ? 'Save your changes first' : system.aiHint()">
+              <app-icon name="sparkles" [size]="15" /> Convert to tasks
+            </button>
+          }
+          <button appButton variant="primary" type="submit" [loading]="saving()">Save note</button>
+        </div>
+      </form>
+    } @else {
+      <div class="surface empty-pane">
+        <app-empty-state icon="notes" title="Select a note" description="Pick a note from the list, or start a new one." />
+      </div>
+    }
+  </section>
+</div>
+
+@if (converting() && current(); as note) {
+  <app-extraction-review-modal [note]="note" (closed)="converting.set(false)" />
+}
+
+@if (picking()) {
+  <app-task-picker-modal [selectedIds]="linkedIds()" (done)="applyLinks($event)" (closed)="picking.set(false)" />
+}

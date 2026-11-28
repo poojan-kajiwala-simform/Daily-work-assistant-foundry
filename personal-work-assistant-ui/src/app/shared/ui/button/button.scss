@@ -1,0 +1,43 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font: inherit;
+  font-weight: 550;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s var(--ease), border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+
+  &:disabled { opacity: 0.55; cursor: not-allowed; }
+  &:focus-visible { box-shadow: 0 0 0 3px var(--c-accent-ring); outline: none; }
+}
+
+:host(.app-btn--md) { height: 36px; padding: 0 0.9rem; }
+:host(.app-btn--sm) { height: 30px; padding: 0 0.65rem; font-size: 0.8125rem; }
+
+:host(.app-btn--primary) {
+  background: var(--c-accent); color: #fff; box-shadow: var(--shadow-sm);
+  &:hover:not(:disabled) { background: var(--c-accent-hover); }
+}
+:host(.app-btn--secondary) {
+  background: var(--c-surface); color: var(--c-text); border-color: var(--c-border-strong); box-shadow: var(--shadow-sm);
+  &:hover:not(:disabled) { background: var(--c-surface-2); }
+}
+:host(.app-btn--ghost) {
+  background: transparent; color: var(--c-text-2);
+  &:hover:not(:disabled) { background: var(--c-neutral-soft); color: var(--c-text); }
+}
+:host(.app-btn--danger) {
+  background: var(--c-danger); color: #fff;
+  &:hover:not(:disabled) { background: #912018; }
+}
+
+.spinner {
+  width: 14px; height: 14px; border-radius: 50%;
+  border: 2px solid currentColor; border-right-color: transparent;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }

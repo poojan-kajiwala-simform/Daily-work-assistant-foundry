@@ -1,0 +1,31 @@
+:host { display: block; }
+
+.field { display: flex; flex-direction: column; gap: 0.35rem; }
+
+label { font-weight: 550; font-size: 0.8125rem; color: var(--c-text); }
+.req { color: var(--c-danger); margin-left: 2px; }
+
+.control {
+  width: 100%;
+  font: inherit;
+  color: var(--c-text);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border-strong);
+  border-radius: var(--radius);
+  padding: 0.5rem 0.75rem;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+
+  &::placeholder { color: #98a2b3; }
+  &:hover:not(:disabled) { border-color: #b8bfca; }
+  &:focus { outline: none; border-color: var(--c-accent); box-shadow: 0 0 0 3px var(--c-accent-ring); }
+  &:disabled { background: var(--c-neutral-soft); color: var(--c-muted); cursor: not-allowed; }
+  &.invalid { border-color: var(--c-danger); }
+  &.invalid:focus { box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.18); }
+}
+
+input.control, select.control { height: 38px; }
+textarea.control { resize: vertical; min-height: 96px; line-height: 1.5; }
+
+.hint { font-size: 0.75rem; color: var(--c-muted); }
+.err { font-size: 0.75rem; color: var(--c-danger); }

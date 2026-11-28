@@ -1,0 +1,85 @@
+<div class="page-head">
+  <div>
+    <h2>Settings</h2>
+    <p class="text-muted-2 mb-0">Local AI runs on this computer through Microsoft Foundry Local. Nothing is sent to an external AI service.</p>
+  </div>
+</div>
+
+<div class="stack">
+  <!-- Runtime -->
+  <section class="surface card-s">
+    <header><h3>Local AI</h3>
+      @if (status(); as s) { <span class="state" [class]="'state ' + s.state">{{ s.state === 'ModelLoading' ? 'Loading model' : s.state }}</span> }
+    </header>
+
+    @if (status(); as s) {
+      <p class="msg">{{ s.message }}</p>
+      @if (s.state === 'ModelLoading' && s.progressPercent != null) {
+        <div class="bar" role="progressbar" [attr.aria-valuenow]="s.progressPercent" aria-valuemin="0" aria-valuemax="100"><span [style.width.%]="s.progressPercent"></span></div>
+        <p class="hint">Downloading once; the model is stored on this computer and reused afterwards.</p>
+      }
+      <dl class="facts">
+        <div><dt>Chat model</dt><dd>{{ s.chatModel ?? '—' }}</dd></div>
+        <div><dt>Embedding model</dt><dd>{{ s.embeddingModel || 'off' }} <span class="chip" [class.accent]="s.embeddingsAvailable">{{ s.embeddingsAvailable ? 'ready' : 'not loaded' }}</span></dd></div>
+      </dl>
+      <div class="actions">
+        @if (canStart()) { <button appButton variant="primary" [loading]="working()" (click)="start()"><app-icon name="refresh" [size]="15" /> {{ s.state === 'Error' ? 'Retry' : 'Start local AI' }}</button> }
+        @if (busy()) { <span class="hint"><span class="spin" aria-hidden="true"></span> Working…</span> }
+        @if (s.state === 'Available') { <span class="ok"><app-icon name="success" [size]="16" /> Ready for note conversion, prioritisation, reports and chat.</span> }
+      </div>
+    } @else { <p class="msg">Checking…</p> }
+    <p class="hint">Tasks, notes and blockers always work, even when local AI is off. AI actions explain why they are unavailable instead of failing silently.</p>
+  </section>
+
+  <!-- Models -->
+  <section class="surface card-s">
+    <header><h3>Models</h3></header>
+    <p class="hint mb-2">Choose which Foundry Local models to use. Larger models write better but run slower on CPU. They are downloaded on first use.</p>
+
+    @if (!models()) {
+      <button appButton [loading]="loadingModels()" (click)="loadModels()">Browse available models</button>
+    } @else {
+      <div class="form-grid">
+        <label>Chat model
+          <select class="sel" [(ngModel)]="chatChoice">
+            @for (m of chatModels(); track m.alias) { <option [value]="m.alias">{{ label(m) }}</option> }
+          </select>
+        </label>
+        <label>Embedding model (semantic search)
+          <select class="sel" [(ngModel)]="embedChoice">
+            <option value="">Off — keyword search only</option>
+            @for (m of embedModels(); track m.alias) { <option [value]="m.alias">{{ label(m) }}</option> }
+          </select>
+        </label>
+      </div>
+      <div class="actions">
+        <button appButton variant="primary" [loading]="working()" [disabled]="!chatChoice || (chatChoice === status()?.chatModel && (embedChoice || null) === (status()?.embeddingModel || null))" (click)="apply()">Apply and restart AI</button>
+        <span class="hint">Saved to <code>appsettings.Local.json</code>, so it persists across restarts.</span>
+      </div>
+    }
+  </section>
+
+  <!-- Index -->
+  <section class="surface card-s">
+    <header><h3>Semantic search</h3></header>
+    @if (index(); as i) {
+      <p class="msg">{{ i.indexed }} of {{ i.indexed + i.pending }} notes and summaries are indexed{{ i.model ? ' with ' + i.model : '' }}.</p>
+      <div class="actions">
+        <button appButton [loading]="reindexing()" [disabled]="!status()?.embeddingsAvailable || i.pending === 0" (click)="reindex()">Index {{ i.pending }} pending item{{ i.pending === 1 ? '' : 's' }}</button>
+        @if (!status()?.embeddingsAvailable) { <span class="hint">Requires a loaded embedding model. Without it, the assistant uses keyword search.</span> }
+        @else { <span class="hint">New and edited notes are indexed automatically in the background.</span> }
+      </div>
+    } @else { <p class="msg">Index status unavailable.</p> }
+  </section>
+
+  <!-- Privacy -->
+  <section class="surface card-s">
+    <header><h3>Privacy &amp; data</h3></header>
+    <ul class="plain">
+      <li>All data lives in a local SQLite database on this computer.</li>
+      <li>AI inference runs locally. There is no cloud account and no external AI API.</li>
+      <li>Note contents are not written to application logs. Only call metadata (feature, duration, success) is kept for 30 days — never prompts or answers.</li>
+      <li>API version {{ system.health()?.version ?? '—' }}.</li>
+    </ul>
+  </section>
+</div>

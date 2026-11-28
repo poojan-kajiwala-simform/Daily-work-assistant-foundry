@@ -1,0 +1,32 @@
+.board { display: grid; grid-template-columns: repeat(4, minmax(240px, 1fr)); gap: 1rem; align-items: start; overflow-x: auto; padding-bottom: 0.5rem; }
+
+.column { background: #eceff3; border-radius: var(--radius-lg); padding: 0.6rem; min-width: 240px; }
+header { display: flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0.4rem 0.6rem; }
+h3 { margin: 0; font-size: 0.8125rem; }
+.count { font-size: 0.75rem; color: var(--c-muted); background: var(--c-surface); border-radius: 999px; padding: 0 7px; }
+.add { margin-left: auto; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #98a2b3;
+  &.InProgress { background: var(--c-info); } &.Blocked { background: var(--c-danger); } &.Completed { background: #12b76a; } }
+
+.list { min-height: 72px; display: flex; flex-direction: column; gap: 0.5rem; }
+.empty { margin: 0; padding: 1.1rem 0; text-align: center; font-size: 0.75rem; color: var(--c-muted); border: 1.5px dashed var(--c-border-strong); border-radius: var(--radius); }
+
+.kcard {
+  position: relative; background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius);
+  padding: 0.65rem 0.75rem; box-shadow: var(--shadow-sm); cursor: grab; display: flex; flex-direction: column; gap: 0.45rem;
+  transition: box-shadow 0.15s var(--ease), border-color 0.15s var(--ease);
+  &:hover { box-shadow: var(--shadow); border-color: var(--c-border-strong); }
+  &.overdue { border-left: 3px solid var(--c-danger); }
+  &:active { cursor: grabbing; }
+}
+.title { border: 0; background: transparent; padding: 0; text-align: left; font: inherit; font-weight: 550; color: var(--c-text); cursor: pointer;
+  &:hover { color: var(--c-accent); } }
+.meta { display: flex; flex-wrap: wrap; gap: 4px; }
+footer { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.move { align-self: flex-start; opacity: 0.85; }
+
+// CDK drag visuals
+:host ::ng-deep .cdk-drag-preview { box-shadow: var(--shadow-lg); border-radius: var(--radius); opacity: 0.95; }
+:host ::ng-deep .cdk-drag-animating { transition: transform 200ms var(--ease); }
+.ghost { background: var(--c-accent-soft); border: 1.5px dashed var(--c-accent); border-radius: var(--radius); min-height: 64px; }
+.list.cdk-drop-list-dragging .kcard:not(.cdk-drag-placeholder) { transition: transform 200ms var(--ease); }

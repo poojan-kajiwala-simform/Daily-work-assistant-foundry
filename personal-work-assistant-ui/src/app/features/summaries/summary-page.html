@@ -1,0 +1,89 @@
+<div class="page-head">
+  <div>
+    <h2>{{ isWeekly ? 'Weekly Progress Report' : 'End-of-Day Summary' }}</h2>
+    <p class="text-muted-2 mb-0">Generated from your saved tasks, notes and blockers. Edit it before you save.</p>
+  </div>
+</div>
+
+<div class="toolbar">
+  <div class="nav" role="group" [attr.aria-label]="isWeekly ? 'Choose week' : 'Choose date'">
+    <button type="button" class="icon-btn prev" [attr.aria-label]="isWeekly ? 'Previous week' : 'Previous day'" (click)="move(isWeekly ? -7 : -1)"><app-icon name="arrow" [size]="16" /></button>
+    @if (isWeekly) {
+      <span class="range"><app-icon name="calendar" [size]="15" /> {{ d(date()) }} – {{ d(weekEnd()) }}</span>
+      <input class="pick" type="date" aria-label="Pick any day in the week" [value]="date()" (change)="onPick($any($event.target).value)" />
+    } @else {
+      <input class="pick" type="date" aria-label="Summary date" [value]="date()" (change)="onPick($any($event.target).value)" />
+      <span class="range">{{ d(date()) }}</span>
+    }
+    <button type="button" class="icon-btn" [attr.aria-label]="isWeekly ? 'Next week' : 'Next day'" (click)="move(isWeekly ? 7 : 1)"><app-icon name="arrow" [size]="16" /></button>
+    @if (!isCurrent()) { <button appButton size="sm" variant="ghost" (click)="goToday()">{{ isWeekly ? 'This week' : 'Today' }}</button> }
+  </div>
+
+  <span class="grow"></span>
+
+  <button appButton variant="primary" [loading]="generating()" [disabled]="!system.aiReady() || generating()" [attr.title]="system.aiHint()" (click)="generate()">
+    <app-icon name="sparkles" [size]="15" /> {{ hasContent() ? 'Regenerate' : 'Generate' }}
+  </button>
+  <button appButton [loading]="saving()" [disabled]="!hasContent() || !dirty()" (click)="save()"><app-icon name="check" [size]="15" /> Save</button>
+  <button appButton [disabled]="!hasContent()" (click)="copy()"><app-icon name="copy" [size]="15" /> Copy</button>
+  <button appButton [disabled]="!hasContent()" (click)="exportMarkdown()"><app-icon name="download" [size]="15" /> Markdown</button>
+  <button appButton [disabled]="!hasContent()" (click)="exportPdf()"><app-icon name="download" [size]="15" /> PDF</button>
+</div>
+
+@if (!system.aiReady() && !hasContent() && !loading()) {
+  <p class="aihint"><app-icon name="info" [size]="14" /> {{ system.aiHint() }} You can still write and save a {{ noun }} by hand.</p>
+}
+@if (error()) { <p class="err" role="alert"><app-icon name="error" [size]="14" /> {{ error() }}</p> }
+
+<div class="layout">
+  <section class="surface doc" aria-live="polite">
+    @if (loading()) {
+      <div class="p-4 d-grid gap-3"><app-skeleton height="26px" width="60%" /><app-skeleton height="14px" /><app-skeleton height="14px" /><app-skeleton height="14px" width="80%" /></div>
+    } @else if (generating()) {
+      <div class="working">
+        <span class="spin" aria-hidden="true"></span>
+        <p class="lead">Writing your {{ noun }} with the local model…</p>
+        <p class="hint">Lists come straight from your records; the model writes the narrative sections. This can take a minute or two on CPU.</p>
+        <button appButton size="sm" (click)="cancelGenerate()">Cancel</button>
+      </div>
+    } @else if (!hasContent()) {
+      <app-empty-state icon="summary" [title]="'No ' + noun + ' for this ' + (isWeekly ? 'week' : 'day') + ' yet'"
+        description="Generate a draft from your saved data, or start writing your own.">
+        <button appButton variant="primary" [disabled]="!system.aiReady()" [attr.title]="system.aiHint()" (click)="generate()"><app-icon name="sparkles" [size]="15" /> Generate</button>
+        <button appButton (click)="content.set('# ' + title() + '\n\n'); tab.set('edit')"><app-icon name="edit" [size]="15" /> Write manually</button>
+      </app-empty-state>
+    } @else {
+      <div class="tabs">
+        <div class="seg" role="tablist">
+          <button type="button" role="tab" [attr.aria-selected]="tab() === 'preview'" (click)="tab.set('preview')">Preview</button>
+          <button type="button" role="tab" [attr.aria-selected]="tab() === 'edit'" (click)="tab.set('edit')">Edit</button>
+        </div>
+        <span class="status">
+          @if (dirty()) { <span class="dirty">● Unsaved changes</span> }
+          @else if (savedAt()) { Saved {{ dt(savedAt()) }} }
+        </span>
+      </div>
+
+      @if (tab() === 'preview') {
+        <article class="md" [innerHTML]="html()"></article>
+      } @else {
+        <textarea class="editor" aria-label="Markdown editor" spellcheck="true" [value]="content()" (input)="content.set($any($event.target).value)"></textarea>
+      }
+    }
+  </section>
+
+  @if (sources().length) {
+    <aside class="surface sources" aria-label="Records used">
+      <h3>Based on {{ sources().length }} record{{ sources().length === 1 ? '' : 's' }}</h3>
+      <p class="hint">Everything in the report comes from these saved records{{ model() ? ' (model: ' + model() + ')' : '' }}.</p>
+      <ul>
+        @for (s of sources(); track s.type + s.id) {
+          <li>
+            <span class="type">{{ s.type }}</span>
+            <a [routerLink]="link(s).path" [queryParams]="link(s).params">{{ s.title }}</a>
+          </li>
+        }
+      </ul>
+    </aside>
+  }
+</div>

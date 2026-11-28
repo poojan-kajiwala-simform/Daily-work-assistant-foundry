@@ -1,0 +1,21 @@
+.badge-pill {
+  display: inline-flex; align-items: center; gap: 0.35rem; padding: 2px 9px; border-radius: 999px;
+  font-size: 0.75rem; font-weight: 550; white-space: nowrap;
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  &.neutral { background: var(--c-neutral-soft); color: var(--c-text-2); }
+  &.info { background: var(--c-info-soft); color: var(--c-info); }
+  &.success { background: var(--c-success-soft); color: var(--c-success); }
+  &.danger { background: var(--c-danger-soft); color: var(--c-danger); }
+  &.warning { background: var(--c-warning-soft); color: var(--c-warning); }
+}
+
+.prio {
+  display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; font-weight: 550; color: var(--c-text-2);
+  .bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px;
+    i { width: 3px; border-radius: 1px; background: var(--c-border-strong);
+      &:nth-child(1) { height: 4px; } &:nth-child(2) { height: 7px; } &:nth-child(3) { height: 10px; } &:nth-child(4) { height: 12px; } } }
+  &.low .bars i:nth-child(-n+1) { background: #7c8aa0; }
+  &.medium .bars i:nth-child(-n+2) { background: var(--c-info); }
+  &.high .bars i:nth-child(-n+3) { background: #c26a00; }
+  &.critical { color: var(--c-danger); .bars i { background: var(--c-danger); } }
+}

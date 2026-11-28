@@ -1,0 +1,64 @@
+<div class="chat surface">
+  <div class="scroller" #scroller role="log" aria-live="polite" aria-label="Conversation">
+    @if (store.messages().length === 0) {
+      <div class="welcome">
+        <div class="logo"><app-icon name="sparkles" [size]="22" /></div>
+        <h2>Ask about your work</h2>
+        <p>Answers come from your saved tasks, notes, blockers and summaries. Exact questions use database queries; open-ended ones search your notes by meaning.</p>
+        <div class="chips" role="list">
+          @for (s of suggestions; track s) { <button type="button" role="listitem" class="suggest" (click)="send(s)">{{ s }}</button> }
+        </div>
+        @if (!system.aiReady()) {
+          <p class="offline"><app-icon name="info" [size]="14" /> {{ system.aiHint() }} Questions about tasks, blockers and dates still work from your records.</p>
+        }
+      </div>
+    }
+
+    @for (m of store.messages(); track m.id) {
+      <div class="msg" [class.me]="m.role === 'user'" [class.err]="m.error">
+        @if (m.role === 'user') {
+          <div class="bubble user">{{ m.text }}</div>
+        } @else {
+          <div class="bubble bot">
+            <div class="md" [innerHTML]="html(m.text)"></div>
+            @if (m.answer; as a) {
+              @if (a.notice) { <p class="notice"><app-icon name="info" [size]="13" /> {{ a.notice }}</p> }
+              <div class="meta">
+                <span class="mode" [class.ai]="a.aiUsed">{{ modeLabel(a.mode) }}{{ a.aiUsed ? ' · written by local AI' : '' }}</span>
+              </div>
+              @if (a.sources.length) {
+                <div class="sources" aria-label="Sources">
+                  @for (s of a.sources.slice(0, 8); track s.type + s.id) {
+                    <a class="src" [routerLink]="link(s).path" [queryParams]="link(s).params" [attr.title]="s.title">
+                      <app-icon [name]="$any(icon(s))" [size]="12" /> {{ s.title.length > 40 ? s.title.slice(0, 40) + '…' : s.title }}
+                    </a>
+                  }
+                  @if (a.sources.length > 8) { <span class="more">+{{ a.sources.length - 8 }} more</span> }
+                </div>
+              }
+            }
+          </div>
+        }
+      </div>
+    }
+
+    @if (store.pending()) {
+      <div class="msg">
+        <div class="bubble bot typing" aria-label="Thinking">
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="txt">Looking through your records…</span>
+          <button appButton size="sm" variant="ghost" (click)="store.cancel()">Stop</button>
+        </div>
+      </div>
+    }
+  </div>
+
+  <form class="composer" (submit)="$event.preventDefault(); send()">
+    @if (store.messages().length) {
+      <button type="button" class="icon-btn" aria-label="Clear conversation" title="Clear conversation" (click)="store.clear()"><app-icon name="trash" [size]="17" /></button>
+    }
+    <textarea rows="1" placeholder="Ask about your tasks, notes, blockers or progress…" aria-label="Your question"
+              [value]="draft()" (input)="draft.set($any($event.target).value)" (keydown)="onKey($event)" maxlength="1000"></textarea>
+    <button appButton variant="primary" type="submit" [disabled]="!canSend()" aria-label="Send"><app-icon name="arrow" [size]="16" /> Send</button>
+  </form>
+</div>

@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PersonalWorkAssistant.API/PersonalWorkAssistant.API.csproj" />
+    <Project Path="src/PersonalWorkAssistant.Application/PersonalWorkAssistant.Application.csproj" />
+    <Project Path="src/PersonalWorkAssistant.Domain/PersonalWorkAssistant.Domain.csproj" />
+    <Project Path="src/PersonalWorkAssistant.Infrastructure/PersonalWorkAssistant.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PersonalWorkAssistant.IntegrationTests/PersonalWorkAssistant.IntegrationTests.csproj" />
+    <Project Path="tests/PersonalWorkAssistant.UnitTests/PersonalWorkAssistant.UnitTests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,12 @@
+bin/
+obj/
+node_modules/
+dist/
+.angular/
+App_Data/
+logs/
+appsettings.Local.json
+*.db
+*.db-shm
+*.db-wal
+.vs/

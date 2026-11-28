@@ -1,0 +1,49 @@
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="app" [class.nav-open]="layout.sidebarOpen()">
+  <aside class="sidebar" aria-label="Primary">
+    <a class="brand" routerLink="/dashboard">
+      <span class="logo"><app-icon name="sparkles" [size]="16" /></span>
+      <span class="name">Work Assistant</span>
+    </a>
+
+    <nav>
+      @for (item of nav; track item.path) {
+        <a class="nav-link" [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+          <app-icon [name]="item.icon" />
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="bottom">
+      <a class="nav-link" routerLink="/settings" routerLinkActive="active" ariaCurrentWhenActive="page">
+        <app-icon name="settings" /><span>Settings</span>
+      </a>
+    </div>
+  </aside>
+
+  <div class="scrim" (click)="layout.closeSidebar()"></div>
+
+  <div class="content">
+    <header class="topbar">
+      <button type="button" class="menu" aria-label="Toggle navigation" [attr.aria-expanded]="layout.sidebarOpen()"
+              (click)="layout.toggleSidebar()">
+        <app-icon name="menu" />
+      </button>
+      <h1 class="page-title">{{ title() }}</h1>
+      <div class="spacer"></div>
+      <app-header-search />
+      <app-ai-status />
+      <app-quick-add-menu />
+    </header>
+
+    <main id="main" tabindex="-1">
+      <router-outlet />
+    </main>
+  </div>
+</div>
+
+<app-quick-add-host />
+<app-toast-container />
+<app-confirm-host />

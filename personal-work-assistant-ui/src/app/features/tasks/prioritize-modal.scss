@@ -1,0 +1,26 @@
+.state { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.6rem; padding: 2rem 1rem; color: var(--c-text-2); }
+.lead { margin: 0; font-weight: 600; color: var(--c-text); }
+.hint { margin: 0; font-size: 0.8125rem; color: var(--c-muted); }
+.spin { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--c-accent-soft); border-top-color: var(--c-accent); animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.focus { display: flex; gap: 0.7rem; padding: 0.85rem 1rem; margin-bottom: 1rem; background: var(--c-accent-soft); color: var(--c-accent-hover); border-radius: var(--radius);
+  p { margin: 0.15rem 0 0; color: var(--c-text); } }
+.intro { margin: 0 0 0.75rem; color: var(--c-text-2); }
+
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.rec { display: flex; gap: 0.85rem; padding: 0.85rem; border: 1px solid var(--c-border); border-radius: var(--radius); }
+.rank { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--c-neutral-soft); color: var(--c-text-2); font-weight: 650; font-size: 0.8125rem; display: inline-flex; align-items: center; justify-content: center; }
+.rec:first-child .rank { background: var(--c-accent); color: #fff; }
+.body { flex: 1; min-width: 0; display: grid; gap: 0.35rem; }
+.head { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; }
+.name { font-weight: 600; color: var(--c-text); &:hover { color: var(--c-accent); } }
+p { margin: 0; }
+.reason { color: var(--c-text-2); }
+.risk { font-size: 0.8125rem; color: var(--c-warning); }
+.facts { display: flex; flex-wrap: wrap; gap: 4px; }
+.suggest { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.25rem; padding: 0.5rem 0.7rem;
+  background: var(--c-surface-2); border: 1px dashed var(--c-border-strong); border-radius: var(--radius-sm); font-size: 0.8125rem;
+  &.accepted { border-style: solid; border-color: var(--c-accent); background: var(--c-accent-soft); }
+  &.rejected { opacity: 0.55; }
+  .btns { display: inline-flex; gap: 0.35rem; } }

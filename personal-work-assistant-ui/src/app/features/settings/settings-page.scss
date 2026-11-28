@@ -1,0 +1,26 @@
+.stack { display: grid; gap: 1rem; max-width: 780px; }
+.card-s { padding: 1.1rem 1.25rem; display: grid; gap: 0.7rem;
+  header { display: flex; align-items: center; justify-content: space-between; h3 { margin: 0; font-size: 1rem; } } }
+.card-s > button { justify-self: start; }
+.msg { margin: 0; color: var(--c-text); }
+.hint { margin: 0; font-size: 0.8125rem; color: var(--c-muted); display: inline-flex; align-items: center; gap: 0.5rem; code { font-size: 0.75rem; } }
+.ok { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--c-success); font-size: 0.8125rem; font-weight: 550; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
+
+.state { font-size: 0.75rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: var(--c-neutral-soft); color: var(--c-text-2);
+  &.Available { background: var(--c-success-soft); color: var(--c-success); }
+  &.Initializing, &.ModelLoading { background: var(--c-warning-soft); color: var(--c-warning); }
+  &.Error { background: var(--c-danger-soft); color: var(--c-danger); } }
+
+.bar { height: 8px; border-radius: 999px; background: var(--c-neutral-soft); overflow: hidden; span { display: block; height: 100%; background: var(--c-accent); transition: width 0.4s var(--ease); } }
+
+.facts { display: grid; gap: 0.35rem; margin: 0; div { display: grid; grid-template-columns: 150px 1fr; gap: 0.75rem; } dt { color: var(--c-muted); font-weight: 500; } dd { margin: 0; } }
+
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; label { display: grid; gap: 0.35rem; font-size: 0.8125rem; font-weight: 550; }
+  @media (max-width: 767.98px) { grid-template-columns: 1fr; } }
+.sel { font: inherit; height: 38px; border: 1px solid var(--c-border-strong); border-radius: var(--radius); background: var(--c-surface); color: var(--c-text); padding: 0 0.5rem;
+  &:focus { outline: none; border-color: var(--c-accent); box-shadow: 0 0 0 3px var(--c-accent-ring); } }
+
+.plain { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.35rem; color: var(--c-text-2); }
+.spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--c-accent-soft); border-top-color: var(--c-accent); animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }

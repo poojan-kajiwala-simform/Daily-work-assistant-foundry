@@ -1,0 +1,71 @@
+<div class="page-head">
+  <div>
+    <h2>Blockers</h2>
+    <p class="text-muted-2 mb-0">Track what is slowing you down, and how it was resolved.</p>
+  </div>
+  <button appButton variant="primary" (click)="editing.set(null)"><app-icon name="plus" [size]="16" /> New blocker</button>
+</div>
+
+<div class="toolbar">
+  <div class="seg" role="tablist" aria-label="Blocker status">
+    @for (t of tabs; track t.value) {
+      <button type="button" role="tab" [attr.aria-selected]="tab() === t.value" (click)="tab.set(t.value)">{{ t.label }}</button>
+    }
+  </div>
+</div>
+
+@if (loading()) {
+  <div class="surface p-3 d-grid gap-3">@for (i of [1, 2, 3]; track i) { <app-skeleton height="56px" /> }</div>
+} @else if (blockers().length === 0) {
+  <div class="surface">
+    @if (tab() === 'open') {
+      <app-empty-state icon="success" title="No open blockers" description="Nothing is in your way right now. Log a blocker when something stalls your work.">
+        <button appButton variant="primary" (click)="editing.set(null)"><app-icon name="plus" [size]="16" /> New blocker</button>
+      </app-empty-state>
+    } @else {
+      <app-empty-state icon="blockers" title="Nothing here" [description]="tab() === 'resolved' ? 'Resolved blockers will appear here as a history.' : 'No blockers recorded yet.'" />
+    }
+  </div>
+} @else {
+  <ul class="cards">
+    @for (b of blockers(); track b.id) {
+      <li class="surface blocker-card" [class.resolved]="b.status === 'Resolved'">
+        <div class="head">
+          <h3>{{ b.title }}</h3>
+          <app-status-badge [status]="b.status" />
+        </div>
+        @if (b.description) { <p class="desc">{{ b.description }}</p> }
+        @if (b.impact) { <p class="impact"><strong>Impact:</strong> {{ b.impact }}</p> }
+        @if (b.status === 'Resolved') {
+          <p class="resolution"><app-icon name="check" [size]="14" />
+            Resolved {{ dt(b.resolvedAt) }}@if (b.resolutionNotes) {: {{ b.resolutionNotes }}}</p>
+        }
+        <div class="foot">
+          <span class="meta"><app-icon name="calendar" [size]="13" /> Identified {{ d(b.identifiedOn) }}</span>
+          @if (b.taskTitle) { <span class="meta"><app-icon name="link" [size]="13" /> {{ b.taskTitle }}</span> }
+          <span class="spacer"></span>
+          @if (b.status !== 'Resolved') { <button appButton size="sm" (click)="startResolve(b)"><app-icon name="check" [size]="14" /> Resolve</button> }
+          @else { <button appButton size="sm" variant="ghost" (click)="reopen(b)">Reopen</button> }
+          <button type="button" class="icon-btn" [attr.aria-label]="'Edit ' + b.title" (click)="editing.set(b)"><app-icon name="edit" [size]="16" /></button>
+          <button type="button" class="icon-btn danger" [attr.aria-label]="'Delete ' + b.title" (click)="remove(b)"><app-icon name="trash" [size]="16" /></button>
+        </div>
+      </li>
+    }
+  </ul>
+}
+
+@if (editing() !== undefined) {
+  <app-blocker-form-modal [blocker]="editing() ?? null" (closed)="editing.set(undefined)" />
+}
+
+@if (resolving(); as r) {
+  <app-modal title="Resolve blocker" size="sm" (closed)="resolving.set(null)">
+    <p class="mb-2"><strong>{{ r.title }}</strong></p>
+    <label class="small fw-semibold mb-1" for="res-notes">How was it resolved? <span class="text-muted-2 fw-normal">(optional)</span></label>
+    <textarea id="res-notes" class="form-control" rows="3" [(ngModel)]="resolutionNotes"></textarea>
+    <ng-container modal-footer>
+      <button appButton (click)="resolving.set(null)">Cancel</button>
+      <button appButton variant="primary" (click)="confirmResolve()">Mark resolved</button>
+    </ng-container>
+  </app-modal>
+}
